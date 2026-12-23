@@ -1,0 +1,129 @@
+name: Daily YouTube Short (9:16)
+
+on:
+  schedule:schedule:
+    - cron: "40 19 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run full render & QA without uploading or updating state"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      allow_seed_fallback:
+        description: "Allow verified offline seed fallback for initial smoke test"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-pipeline-state
+  cancel-in-progress: false
+
+jobs:
+  produce-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ACTIVE_LOCALE: "en"
+      PYTHONUNBUFFERED: "1"
+      WHISPER_MODEL_SIZE: "base.en"
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'unlisted' }}
+      YT_DECLARE_SYNTHETIC_MEDIA: ${{ secrets.YT_DECLARE_SYNTHETIC_MEDIA || 'false' }}
+      YT_UPLOAD_CAPTIONS: ${{ secrets.YT_UPLOAD_CAPTIONS || 'false' }}
+      SOURCE_FEEDS_JSON: ${{ secrets.SOURCE_FEEDS_JSON }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install system packages (FFmpeg and fonts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Cache Playwright Chromium browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-linux-${{ hashFiles('requirements.txt') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          python -m playwright install chromium
+          python -m playwright install-deps chromium || true
+
+      - name: Cache faster-whisper models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-${{ env.WHISPER_MODEL_SIZE }}-v1
+
+      - name: Run Short pipeline
+        id: run-pipeline
+        run: |
+          ARGS="--mode short"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ "${{ github.event.inputs.allow_seed_fallback }}" = "true" ]; then
+            ARGS="$ARGS --allow-seed-fallback"
+          fi
+          python -m src.main $ARGS
+
+      - name: Persist updated state files (only on success & non-dry-run)
+        if: success() && github.event.inputs.dry_run != 'true'
+        run: |
+          if [ -n "$(git status --porcelain state/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/seen_topics.json state/longform_queue.json
+            git commit -m "chore(state): update after daily short [skip ci]"
+            for attempt in 1 2 3; do
+              git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && break
+              sleep $((attempt * 3))
+            done
+          else
+            echo "No state changes to commit."
+          fi
+
+      - name: Upload run report & debug artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-report-${{ github.run_id }}
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            build/latest_report.json
+            build/*/episode.json
+            build/*/captions.srt
+            build/*/captions.ass
+            build/*/final.mp4
