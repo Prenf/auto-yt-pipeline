@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "guests": [
+    {
+      "guest_id": "orbital_analyst",
+      "display_label": "Orbital Analyst",
+      "trigger_keywords": ["orbit", "satellite", "space", "launch", "lunar", "nasa", "esa", "telescope"],
+      "primary_color": "#2DD4BF",
+      "accent_color": "#F59E0B",
+      "prop": "tablet",
+      "glasses": false,
+      "headphones": true,
+      "cap": false
+    },
+    {
+      "guest_id": "grid_operator",
+      "display_label": "Grid Operator",
+      "trigger_keywords": ["energy", "grid", "solar", "battery", "reactor", "power", "emissions", "twh", "gw"],
+      "primary_color": "#34D399",
+      "accent_color": "#FBBF24",
+      "prop": "clipboard",
+      "glasses": false,
+      "headphones": false,
+      "cap": true
+    },
+    {
+      "guest_id": "actuary_stats",
+      "display_label": "Risk Analyst",
+      "trigger_keywords": ["probability", "paradox", "bayes", "odds", "sample", "variance", "correlation", "risk"],
+      "primary_color": "#818CF8",
+      "accent_color": "#F4B429",
+      "prop": "tablet",
+      "glasses": true,
+      "headphones": false,
+      "cap": false
+    }
+  ]
+}
