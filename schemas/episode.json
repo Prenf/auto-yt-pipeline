@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.invalid/schemas/episode.json",
+  "title": "BytefolkEpisode",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "episode_id",
+    "format",
+    "cluster_hash",
+    "topic",
+    "title",
+    "description",
+    "tags",
+    "is_teaser_for_longform",
+    "created_at_utc",
+    "sources",
+    "facts",
+    "narration_segments",
+    "visual_cues"
+  ],
+  "properties": {
+    "episode_id": { "type": "string", "minLength": 1 },
+    "format": { "type": "string", "enum": ["short_9_16", "long_16_9"] },
+    "cluster_hash": { "type": "string", "minLength": 8 },
+    "topic": { "type": "string", "minLength": 3 },
+    "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+    "description": { "type": "string", "maxLength": 5000 },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "maxItems": 20
+    },
+    "is_teaser_for_longform": { "type": "boolean" },
+    "created_at_utc": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fact_id", "value", "unit", "source_name"],
+        "properties": {
+          "fact_id": { "type": "string" },
+          "statement": { "type": "string" },
+          "value": { "type": "string" },
+          "unit": { "type": "string" },
+          "source_name": { "type": "string" },
+          "source_url": { "type": "string" },
+          "date": { "type": ["string", "null"], "default": null }
+        }
+      }
+    },
+    "narration_segments": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["segment_id", "role", "chapter_title", "text", "fact_ids", "visual_cue_id"],
+        "properties": {
+          "segment_id": { "type": "string" },
+          "role": { "type": "string" },
+          "chapter_title": { "type": "string" },
+          "text": { "type": "string", "minLength": 5, "maxLength": 1200 },
+          "fact_ids": { "type": "array", "items": { "type": "string" } },
+          "visual_cue_id": { "type": "string" }
+        }
+      }
+    },
+    "visual_cues": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cue_id", "type", "title", "payload"],
+        "properties": {
+          "cue_id": { "type": "string" },
+          "type": { "type": "string", "enum": ["html_card", "ken_burns", "chart", "stock_clip"] },
+          "title": { "type": "string" },
+          "payload": { "type": "object" }
+        }
+      }
+    },
+    "locales": {
+      "description": "Reserved multi-locale hooks (kept untouched/disabled until enabled).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "es": { "type": ["object", "null"], "default": null },
+        "de": { "type": ["object", "null"], "default": null },
+        "fr": { "type": ["object", "null"], "default": null },
+        "ja": { "type": ["object", "null"], "default": null },
+        "it": { "type": ["object", "null"], "default": null }
+      }
+    },
+    "bytefolk_ext": {
+      "description": "Optional Bytefolk extension metadata (validated separately against schemas/episode_bytefolk_ext.json).",
+      "type": ["object", "null"],
+      "default": null
+    }
+  }
+}
