@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "brand_lock": "Bytefolk",
+  "updated_at_utc": null,
+  "pool_weights": {
+    "core_tech": 1.0,
+    "core_science": 1.0,
+    "core_data": 1.0,
+    "core_infrastructure": 1.0,
+    "math_probability_paradoxes": 1.0,
+    "engineering_failures_postmortems": 1.0,
+    "economics_incentives_numbers": 1.0,
+    "history_standards_protocols": 1.0,
+    "everyday_physics_human_behavior": 1.0,
+    "environmental_energy_systems": 1.0
+  },
+  "adjacent_pool_max_ratio": 0.45,
+  "format_policies": {
+    "short_9_16": {
+      "preferred_hook_frame": "contrast_stat",
+      "pacing_target_multiplier": 1.0,
+      "cooldown_until_utc": null,
+      "last_tuned_at_utc": null
+    },
+    "long_16_9": {
+      "preferred_hook_frame": "paradox_open",
+      "pacing_target_multiplier": 1.0,
+      "cooldown_until_utc": null,
+      "last_tuned_at_utc": null
+    }
+  },
+  "evaluations": [],
+  "last_applied_snapshot": null
+}
