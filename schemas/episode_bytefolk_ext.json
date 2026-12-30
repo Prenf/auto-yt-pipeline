@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.invalid/schemas/episode_bytefolk_ext.json",
+  "title": "BytefolkEpisodeExtension",
+  "description": "Optional additive extension metadata for Bytefolk hybrid cast, crowd, locked watermark, humanizer, and topic pools. Does not alter core schemas/episode.json.",
+  "type": ["object", "null"],
+  "default": null,
+  "additionalProperties": false,
+  "properties": {
+    "ext_version": { "type": "string", "const": "1.0" },
+    "brand_lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "brand_name": { "type": "string", "const": "Bytefolk" },
+        "watermark_mode": {
+          "type": "string",
+          "enum": ["asset_png", "asset_svg", "text_fallback"]
+        },
+        "watermark_anchor": { "type": "string" },
+        "spoken_mention_used": { "type": "boolean", "default": false }
+      }
+    },
+    "topic_pool": {
+      "type": ["string", "null"],
+      "default": null,
+      "enum": [
+        null,
+        "core_tech",
+        "core_science",
+        "core_data",
+        "core_infrastructure",
+        "math_probability_paradoxes",
+        "engineering_failures_postmortems",
+        "economics_incentives_numbers",
+        "history_standards_protocols",
+        "everyday_physics_human_behavior",
+        "environmental_energy_systems"
+      ]
+    },
+    "pool_tier": {
+      "type": ["string", "null"],
+      "default": null,
+      "enum": [null, "core", "adjacent"]
+    },
+    "style_blend": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary_geometric_hud": { "type": "number", "minimum": 0.5, "maximum": 0.8 },
+        "secondary_toon_stickman": { "type": "number", "minimum": 0.1, "maximum": 0.35 },
+        "accent_comic_framing": { "type": "number", "minimum": 0.0, "maximum": 0.15 }
+      }
+    },
+    "humanizer": {
+      "type": ["object", "null"],
+      "default": null,
+      "additionalProperties": false,
+      "properties": {
+        "applied": { "type": "boolean" },
+        "fact_lock_passed": { "type": "boolean" },
+        "fallback_reason": { "type": ["string", "null"], "default": null },
+        "callback_anchor": { "type": ["string", "null"], "default": null },
+        "pattern_interrupts": { "type": "integer", "minimum": 0 },
+        "micro_segments": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "visual_directives": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cue_id", "mode", "cast_member", "expression", "hud_state"],
+        "properties": {
+          "cue_id": { "type": "string" },
+          "mode": {
+            "type": "string",
+            "enum": ["character_hud", "crowd_outlier", "crowd_mixed", "comic_beat"]
+          },
+          "cast_member": {
+            "type": "string",
+            "enum": ["explainer", "skeptic", "engineer", "optimist"]
+          },
+          "guest_id": { "type": ["string", "null"], "default": null },
+          "expression": {
+            "type": "string",
+            "enum": ["neutral", "curious", "skeptical", "surprised", "focused", "amused", "warning"]
+          },
+          "hud_state": { "type": "string" },
+          "comic_accent": { "type": "boolean", "default": false }
+        }
+      }
+    }
+  }
+}
