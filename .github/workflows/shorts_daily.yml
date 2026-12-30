@@ -1,8 +1,8 @@
 name: Daily YouTube Short (9:16)
 
 on:
-  schedule:schedule:
-    - cron: "40 19 * * *"
+  schedule:
+    - cron: "15 11 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
