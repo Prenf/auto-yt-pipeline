@@ -1,0 +1,59 @@
+name: Bytefolk Analytics Loop (4B)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_tuning:
+        description: "Applica le modifiche clampate a state/bytefolk_tuning.json (false = dry-run)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+      rollback:
+        description: "Ripristina l'ultimo snapshot di tuning (solo se apply_tuning=true)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+  # Decommentare solo quando il collettore metriche e configurato:
+  # schedule:
+  #   - cron: "15 8 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install existing dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Bytefolk v2 isolated selftest
+        run: python -m src.bytefolk_ext_v2_selftest
+
+      - name: Run guardrailed analytics loop
+        run: |
+          ARGS=""
+          if [ "${{ inputs.apply_tuning }}" = "true" ]; then ARGS="$ARGS --apply"; fi
+          if [ "${{ inputs.rollback }}" = "true" ]; then ARGS="$ARGS --rollback"; fi
+          python -m src.bytefolk_analytics_loop $ARGS
+
+      - name: Upload reports and previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bytefolk-ext-v2-report
+          path: |
+            build/bytefolk_ext_v2_selftest
+            build/bytefolk_analytics_report
+          if-no-files-found: warn
