@@ -212,9 +212,7 @@ def humanize_episode_preserving_facts(
 
 ---
 
-### File 25 — `src/bytefolk_topics.py`
-**Dove va messo:** `src/bytefolk_topics.py`
-
+### 2. `src/bytefolk_topics.py`
 ```python
 from __future__ import annotations
 
@@ -360,9 +358,7 @@ def rerank_candidates_balanced(
 
 ---
 
-### File 26 — `src/bytefolk_description.py`
-**Dove va messo:** `src/bytefolk_description.py`
-
+### 3. `src/bytefolk_description.py`
 ```python
 from __future__ import annotations
 
@@ -516,5 +512,3 @@ def maybe_append_soft_subscribe_line(
     meta["spoken_applied"] = True
     return candidate, meta
 ```[cite: 8]
-
-Una volta salvati questi tre file in `src/`, la cartella è completa e puoi passare alla verifica dei workflow su GitHub Actions.
