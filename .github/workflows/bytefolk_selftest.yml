@@ -19,10 +19,14 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system packages (FFmpeg & fonts)
+      - name: Install fonts if missing
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ] || [ ! -f /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+          else
+            echo "Font DejaVu/Liberation gia presenti, salto apt-get."
+          fi
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
