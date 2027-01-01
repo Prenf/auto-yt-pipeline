@@ -35,6 +35,7 @@ jobs:
       BYTEFOLK_ALLOW_SPOKEN_BRAND: ${{ vars.BYTEFOLK_ALLOW_SPOKEN_BRAND || 'false' }}
       BYTEFOLK_EXT_V2_ENABLED: ${{ vars.BYTEFOLK_EXT_V2_ENABLED || 'false' }}
       BYTEFOLK_ENABLE_SPOKEN_SUBSCRIBE: ${{ vars.BYTEFOLK_ENABLE_SPOKEN_SUBSCRIBE || 'false' }}
+      BYTEFOLK_MOTION_ENABLED: ${{ vars.BYTEFOLK_MOTION_ENABLED || 'false' }}
 
     steps:
       - name: Checkout repository
