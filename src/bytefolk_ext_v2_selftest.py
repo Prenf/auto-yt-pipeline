@@ -65,7 +65,7 @@ def run_selftest() -> int:
         {"video_id": f"b{i}", "format": "short_9_16", "window": "72h", "topic_pool": "core_tech", "views": 1000, "early_retention_pct": 60, "ctr_pct": 5.0, "watch_time_ratio": 0.7}
         for i in range(6)
     ] + [
-        {"video_id": "out_1", "format": "short_9_16", "window": "72h", "topic_pool": "math_probability_paradoxes", "views": 2200, "early_retention_pct": 85, "ctr_pct": 8.2, "watch_time_ratio": 0.98, "hook_type": "paradox_open"},
+        {"video_id": "out_1", "format": "short_9_16", "window": "72h", "topic_pool": "math_probability_paradoxes", "views": 2600, "early_retention_pct": 85, "ctr_pct": 8.2, "watch_time_ratio": 0.98, "hook_type": "paradox_open"},
     ]
     tuned_state, dec_rich = evaluate_and_tune(rich_records, base_state, dry_run=False)
     out_dec = [d for d in dec_rich if d["video_id"] == "out_1"][0]
