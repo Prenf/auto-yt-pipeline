@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+from src.bytefolk_motion_engine import render_and_assemble_motion_video
 import argparse
 import json
 import logging
@@ -133,11 +135,14 @@ def run_pipeline(format_name: str, *, dry_run: bool, allow_seed_fallback: bool, 
         episode["description"] = episode_desc
         report["bytefolk_description_applied"] = True
 
-    # 8. Render Visuals (usa automaticamente bytefolk_ext se valorizzato)
-    rendered = render_episode_visuals(episode, work_dir)
-
-    # 9. Video Assembly
-    final_mp4 = assemble_final_video(episode, rendered, audio_info, work_dir)
+  # 8–9. Motion Engine 2D coerente (se attivo) oppure fallback statico v1
+    motion_enabled = os.getenv("BYTEFOLK_MOTION_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    report["flags"]["BYTEFOLK_MOTION_ENABLED"] = motion_enabled
+    if motion_enabled:
+        final_mp4 = render_and_assemble_motion_video(episode, audio_info, work_dir)
+    else:
+        rendered = render_episode_visuals(episode, work_dir)
+        final_mp4 = assemble_final_video(episode, rendered, audio_info, work_dir)
 
     # 10. Patch 1 — Locked Watermark Overlay
     wm_mode: str | None = None
